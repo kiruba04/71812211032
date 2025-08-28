@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { TextField, Button, Box, Typography, Grid, Paper } from "@mui/material";
 import { log } from "./loggin/loggin.js";
+import "./App.css";
 
 const URL_RE = /^(https?:\/\/)[^\s]+$/i;
-
+// here i represent how many row of input
 export default function App() {
   const [rows, setRows] = useState(
     Array.from({ length: 1 }, () => ({ url: "", validity: "", code: "" }))
@@ -15,7 +16,7 @@ export default function App() {
     next[i][key] = val;
     setRows(next);
   };
-
+  // validate the input from the user
   const validateRow = ({ url, validity, code }) => {
     if (!url || !URL_RE.test(url)) return "Enter a valid URL like http or https";
     if (validity && !/^\d+$/.test(validity)) return "give a integer value";
@@ -78,17 +79,17 @@ export default function App() {
 
   return (
     <Box sx={{ p: 3, maxWidth: 1000, mx: "auto" }}>
-      <Typography variant="h4" gutterBottom>URL Shortener</Typography>
+      <Typography variant="h4" gutterBottom className="text-head">URL Shortener</Typography>
       <Typography variant="body2" sx={{ mb: 2 }}>
         Click URL shortener to create short URLs. Optionally set validity (in minutes) and a custom shortcode.
       </Typography>
 
       <Grid container spacing={2}>
         {rows.map((r, i) => (
-          <Grid item xs={12} key={i}>
+          <Grid item xs={12} md={12}  key={i}>
             <Paper sx={{ p: 2 }}>
-              <Grid container spacing={2}>
-                <Grid item xs={12} md={6}>
+              <Grid container spacing={1}>
+                <Grid item xs={12} md={12}>
                   <TextField
                     label="Long URL"
                     fullWidth
