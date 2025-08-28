@@ -6,7 +6,7 @@ const URL_RE = /^(https?:\/\/)[^\s]+$/i;
 
 export default function App() {
   const [rows, setRows] = useState(
-    Array.from({ length: 5 }, () => ({ url: "", validity: "", code: "" }))
+    Array.from({ length: 1 }, () => ({ url: "", validity: "", code: "" }))
   );
   const [results, setResults] = useState([]);
 
@@ -17,8 +17,8 @@ export default function App() {
   };
 
   const validateRow = ({ url, validity, code }) => {
-    if (!url || !URL_RE.test(url)) return "Enter a valid URL (must start with http/https)";
-    if (validity && !/^\d+$/.test(validity)) return "Validity must be an integer (minutes)";
+    if (!url || !URL_RE.test(url)) return "Enter a valid URL like http or https";
+    if (validity && !/^\d+$/.test(validity)) return "give a integer value";
     if (code && !/^[a-z0-9]+$/i.test(code)) return "Shortcode must be alphanumeric";
     return null;
   };
@@ -30,7 +30,6 @@ export default function App() {
       .map(r => ({ url: r.url.trim(), validity: r.validity ? parseInt(r.validity, 10) : undefined, shortcode: r.code.trim() || undefined }))
       .filter(p => p.url);
 
-    // client-side validation
     for (const p of payloads) {
       const err = validateRow({ url: p.url, validity: p.validity?.toString() ?? "", code: p.shortcode ?? "" });
       if (err) {
@@ -81,7 +80,7 @@ export default function App() {
     <Box sx={{ p: 3, maxWidth: 1000, mx: "auto" }}>
       <Typography variant="h4" gutterBottom>URL Shortener</Typography>
       <Typography variant="body2" sx={{ mb: 2 }}>
-        Add up to 5 URLs. Optionally set validity (minutes) and a preferred shortcode.
+        Click URL shortener to create short URLs. Optionally set validity (in minutes) and a custom shortcode.
       </Typography>
 
       <Grid container spacing={2}>
