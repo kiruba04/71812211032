@@ -1,11 +1,9 @@
-// Use environment vars if available, else fallback
-const LOG_API_URL =
-  (typeof process !== "undefined" && process.env && process.env.LOG_API_URL) ||
-  "http://20.244.56.144/evaluation-service/logs";
-
-const LOG_API_TOKEN =
-  (typeof process !== "undefined" && process.env && process.env.LOG_API_TOKEN) ||
-  "";
+// Browser-side logger → send to your backend proxy to avoid CORS
+const BACKEND_LOG_ENDPOINT =
+  (typeof process !== "undefined" &&
+    process.env &&
+    (process.env.REACT_APP_LOG_PROXY || process.env.VITE_LOG_PROXY)) ||
+  "http://localhost:4000/__logs";
 
 function toLowerSafe(s) {
   return (s || "").toString().trim().toLowerCase();
@@ -13,31 +11,24 @@ function toLowerSafe(s) {
 
 export async function log(stack, level, pkg, message) {
   const payload = {
-    stack: toLowerSafe(stack),
-    level: toLowerSafe(level),
-    package: toLowerSafe(pkg),
+    stack: toLowerSafe(stack),        // "frontend" | "backend"
+    level: toLowerSafe(level),        // "debug" | "info" | "warn" | "error" | "fatal"
+    package: toLowerSafe(pkg),        // e.g. "ui", "api"
     message: message ? message.toString() : "",
   };
 
-  if (!["backend", "frontend"].includes(payload.stack)) {
-    throw new Error(`Invalid stack: ${payload.stack}`);
-  }
-  if (!["debug", "info", "warn", "error", "fatal"].includes(payload.level)) {
-    throw new Error(`Invalid level: ${payload.level}`);
-  }
+  if (!["backend", "frontend"].includes(payload.stack)) throw new Error(`Invalid stack: ${payload.stack}`);
+  if (!["debug", "info", "warn", "error", "fatal"].includes(payload.level)) throw new Error(`Invalid level: ${payload.level}`);
   if (!payload.package) throw new Error("package is required (lowercase)");
   if (!payload.message) throw new Error("message is required");
 
   try {
-    await fetch(LOG_API_URL, {
+    await fetch(BACKEND_LOG_ENDPOINT, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(LOG_API_TOKEN ? { Authorization: `Bearer ${LOG_API_TOKEN}` } : {}),
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
   } catch (_) {
-    // don’t break the app if logging fails
+    // swallow errors on client
   }
 }
